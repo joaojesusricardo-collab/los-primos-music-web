@@ -7,7 +7,7 @@
   
   <!-- PWA & Apple Web App Meta Tags -->
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#0D0907">
+  <meta name="theme-color" content="#061512">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Los Primos">
@@ -43,18 +43,18 @@
       <section class="tab-content active" id="tabHome">
         <!-- Banner Destaque Hero -->
         <div class="hero-card">
-          <div class="hero-tag">Destaque Oficial</div>
-          <h2 class="hero-title">Os Maiores Sucessos</h2>
-          <p class="hero-desc">As faixas mais tocadas no Brasil agora com áudio de alta fidelidade.</p>
+          <div class="hero-tag">A trilha sonora da sua estrada</div>
+          <h2 class="hero-title">RAIZ FORTE.<br><em>Som de verdade.</em></h2>
+          <p class="hero-desc">Do sertanejo ao samba. Aumente o volume e sinta a batida.</p>
           <button class="hero-btn" onclick="quickPlayCategory('Top Brasil 2026')">
             <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            Ouvir Agora
+            TOCAR AGORA
           </button>
         </div>
 
         <!-- Categorias em Carrossel -->
         <div class="section-header">
-          <h3 class="section-title">Gêneros em Alta</h3>
+          <div class="eyebrow">Escolha sua pegada</div>
         </div>
         <div class="category-carousel">
           <button class="chip active" onclick="quickPlayCategory('Top Brasil')">🔥 Em Alta</button>
@@ -69,7 +69,8 @@
 
         <!-- Lista de Destaques -->
         <div class="section-header">
-          <h3 class="section-title">Recomendações para Você</h3>
+          <div class="eyebrow">Na estrada</div>
+          <h3 class="section-title">Recomendações</h3>
         </div>
         <div class="song-list" id="homeSongList">
           <!-- Injetado dinamicamente -->
@@ -78,6 +79,10 @@
 
       <!-- ABA 2: BUSCAR -->
       <section class="tab-content" id="tabSearch">
+        <div class="eyebrow" style="margin-bottom: 4px;">Encontre a próxima moda</div>
+        <div class="section-header" style="margin-bottom: 14px;">
+          <h3 class="section-title">BUSCAR</h3>
+        </div>
         <div class="search-bar-wrapper">
           <div class="search-bar">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -102,8 +107,9 @@
 
       <!-- ABA 3: BIBLIOTECA & FILA -->
       <section class="tab-content" id="tabLibrary">
-        <div class="section-header">
-          <h3 class="section-title">A Seguir na Fila (<span id="queueCount">0</span>)</h3>
+        <div class="eyebrow" style="margin-bottom: 4px;">O que é seu, fica aqui</div>
+        <div class="section-header" style="margin-bottom: 14px;">
+          <h3 class="section-title">A Seguir (<span id="queueCount">0</span>)</h3>
         </div>
         <div class="song-list" id="queueList">
           <div class="empty-state">
