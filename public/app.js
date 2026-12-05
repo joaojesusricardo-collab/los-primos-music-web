@@ -318,10 +318,13 @@ document.addEventListener('DOMContentLoaded', () => {
   setupKeyboard();
   setupConnectivity();
   setupServiceWorker();
+  setupMoment();
   setupShelves();
+  setupChartToggle();
 
   updateFavCount();
   renderRecentShelf();
+  renderFavShelf();
   renderRecentSearches();
   loadHomeHighlights();
 
@@ -378,7 +381,6 @@ function setupEvents() {
 
     const searchBtn = e.target.closest('[data-search]');
     if (searchBtn) {
-      document.querySelectorAll('.genre').forEach((g) => g.classList.toggle('is-active', g === searchBtn));
       return quickSearch(searchBtn.dataset.search);
     }
 
@@ -546,9 +548,62 @@ async function loadHomeHighlights() {
   try {
     topSongs = (await fetchSongs('Top Brasil 2026')).slice(0, 10);
     renderTrackList(homeSongList, topSongs, { emptyText: 'O ranking não carregou agora. Tente de novo em instantes.' });
+    renderPodium();
+    $('chartToggle').hidden = topSongs.length <= 5;
   } catch {
     errorRow(homeSongList, 'Verifique sua internet e tente de novo.', 'home');
   }
+}
+
+// ---------- Saudação e prateleira do momento ----------
+function getMoment(date = new Date()) {
+  const h = date.getHours();
+  const d = date.getDay(); // 0 = domingo
+  const greeting = h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite';
+  const weekend = (d === 5 && h >= 18) || d === 6 || (d === 0 && h < 18);
+  if (weekend) return { greeting, title: 'Churrasco de fim de semana', query: 'Churrasco pagode sertanejo' };
+  if (h >= 5 && h < 12) return { greeting, title: 'Para começar o dia', query: 'Acústico brasileiro' };
+  if (h >= 12 && h < 18) return { greeting, title: 'Para a sua tarde', query: 'Pop brasileiro 2026' };
+  if (h >= 18) return { greeting, title: 'Sofrência para a noite', query: 'Sofrência 2026' };
+  return { greeting, title: 'Para a madrugada', query: 'MPB madrugada' };
+}
+
+function setupMoment() {
+  const m = getMoment();
+  $('greeting').textContent = m.greeting;
+  $('shelfMoment').textContent = m.title;
+  $('momentShelf').dataset.shelfQuery = m.query;
+  $('momentMore').dataset.search = m.query;
+}
+
+// ---------- Top Brasil: pódio no banner e lista compacta ----------
+function renderPodium() {
+  const [first, second, third] = topSongs;
+  if (!first) return;
+  const lead = $('topLead');
+  lead.textContent = '';
+  lead.append('No topo agora: ');
+  const strong = document.createElement('strong');
+  strong.textContent = first.title;
+  lead.append(strong, `, de ${first.artists}.`);
+  const set = (sel, song, big) => {
+    const img = document.querySelector(sel);
+    if (img && song) img.src = big ? hiRes(song.thumbnail) : (song.thumbnail || FALLBACK_ART);
+  };
+  set('.podium-1', first, true);
+  set('.podium-2', second);
+  set('.podium-3', third);
+  $('podium').classList.add('is-ready');
+}
+
+function setupChartToggle() {
+  const btn = $('chartToggle');
+  btn.addEventListener('click', () => {
+    const open = homeSongList.classList.toggle('is-expanded');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'Mostrar só o top 5' : 'Ver as 10 mais tocadas';
+    if (!open) homeSongList.closest('.top-chart').scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+  });
 }
 
 function setupShelves() {
@@ -581,7 +636,8 @@ function setupShelves() {
 function getList(listId) {
   switch (listId) {
     case 'queueList': return queue;
-    case 'favList': return favorites;
+    case 'favList':
+    case 'favCarousel': return favorites;
     case 'recentList':
     case 'recentCarousel': return recentPlays;
     default: return renderedLists.get(listId) || [];
@@ -630,7 +686,7 @@ function renderTrackList(container, songs, { emptyTitle = 'Nada encontrado', emp
 function renderCarousel(container, songs) {
   container.classList.remove('skeleton');
   const id = container.id;
-  if (id !== 'recentCarousel') renderedLists.set(id, songs);
+  if (id !== 'recentCarousel' && id !== 'favCarousel') renderedLists.set(id, songs);
   container.innerHTML = songs.map((s, i) => {
     const isCurrent = !!currentSong && currentSong.id === s.id;
     return `
@@ -829,6 +885,11 @@ function renderRecentPlays() {
   });
 }
 
+function renderFavShelf() {
+  $('favShelf').hidden = favorites.length === 0;
+  if (favorites.length) renderCarousel($('favCarousel'), favorites.slice(0, 12));
+}
+
 function renderRecentShelf() {
   recentShelf.hidden = recentPlays.length === 0;
   if (recentPlays.length) renderCarousel(recentCarousel, recentPlays.slice(0, 12));
@@ -842,6 +903,7 @@ function toggleFavorite(song) {
   store.set(KEYS.favs, favorites);
   updateFavCount();
   renderFavorites();
+  renderFavShelf();
   refreshFavState();
   ['homeSongList', 'searchResultsList', 'artistSongList'].forEach((id) => {
     const list = renderedLists.get(id);

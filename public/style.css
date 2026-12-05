@@ -145,7 +145,6 @@ ol, ul { list-style: none; }
 }
 
 .brand-crest { display: none; }
-.marquee-disc { display: none; }
 
 /* =============================================
    PALCO (conteúdo rolável)
@@ -216,10 +215,89 @@ ol, ul { list-style: none; }
 }
 
 .marquee-inner {
+  --lead: clamp(84px, 25vw, 132px);
   position: relative;
   z-index: 1;
-  padding: 26px 22px 24px;
-  max-width: 34rem;
+  padding: 22px 20px 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "kicker podium"
+    "title  podium"
+    "desc   podium"
+    "cta    cta";
+  column-gap: 14px;
+  align-items: start;
+}
+.marquee-kicker { grid-area: kicker; }
+.marquee-title  { grid-area: title; }
+.marquee-desc   { grid-area: desc; }
+.marquee-inner .btn-gold { grid-area: cta; justify-self: start; margin-top: 4px; }
+
+/* Pódio: capa do #1 na moldura dourada com o disco atrás; #2 e #3 em leque */
+.podium {
+  grid-area: podium;
+  position: relative;
+  align-self: center;
+  width: calc(var(--lead) * 1.6);
+  height: calc(var(--lead) * 1.18);
+}
+.podium-cover {
+  display: block;
+  object-fit: cover;
+  background: var(--night);
+}
+.podium-2, .podium-3 {
+  position: absolute;
+  width: calc(var(--lead) * .62);
+  height: calc(var(--lead) * .62);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1.5px rgba(244,179,33,.55), 0 10px 22px rgba(0,0,0,.55);
+  transition: opacity .3s;
+}
+.podium-2 { left: 0; top: 0; transform: rotate(-10deg); z-index: 1; }
+.podium-3 { left: calc(var(--lead) * .1); bottom: 0; transform: rotate(8deg); z-index: 2; }
+.podium:not(.is-ready) .podium-2,
+.podium:not(.is-ready) .podium-3 { opacity: .45; }
+
+.podium-lead {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--lead) * .42);
+  top: 50%;
+  width: var(--lead);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+}
+.podium-vinyl {
+  position: absolute;
+  left: 22%; top: 3%;
+  width: 94%; aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--vinyl);
+  box-shadow: 0 8px 20px rgba(0,0,0,.55);
+}
+.podium-bezel {
+  position: relative;
+  width: 100%; height: 100%;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--foil-flat);
+  box-shadow: 0 0 0 1.5px var(--crimson-deep), 0 16px 34px rgba(0,0,0,.55);
+}
+.podium-bezel::after {
+  content: "";
+  position: absolute; inset: 4px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 3px var(--crimson), inset 0 0 0 4.5px rgba(255,224,138,.7);
+  pointer-events: none;
+}
+.podium-1 { width: 100%; height: 100%; border-radius: 14px; }
+
+@media (max-width: 374px) {
+  .podium { width: calc(var(--lead) * 1.3); }
+  .podium-lead { left: 0; }
+  .podium-2, .podium-3 { display: none; }
 }
 
 .marquee-kicker {
@@ -245,22 +323,11 @@ ol, ul { list-style: none; }
 
 .marquee-desc {
   color: var(--text-dim);
-  max-width: 26ch;
-  margin: 8px 0 20px;
+  margin: 6px 0 18px;
+  max-width: 34ch;
 }
+.marquee-desc strong { color: var(--gold-light); font-weight: 800; }
 
-.marquee-crest {
-  position: absolute;
-  z-index: 0;
-  right: -18%;
-  bottom: -14%;
-  width: 72%;
-  max-width: 420px;
-  height: auto;
-  opacity: .22;
-  transform: rotate(-8deg);
-  pointer-events: none;
-}
 
 .btn-gold {
   display: inline-flex;
@@ -279,33 +346,72 @@ ol, ul { list-style: none; }
 .btn-gold:hover { filter: brightness(1.08); }
 .btn-gold:active { transform: scale(.97); }
 
-/* ---------- Gêneros ---------- */
-.genres {
-  display: flex;
+/* ---------- Gêneros: blocos com um quarto de disco no canto ---------- */
+.genre-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, 76px);
+  grid-auto-columns: 148px;
   gap: 10px;
   overflow-x: auto;
   scrollbar-width: none;
   margin: 0 calc(var(--gutter) * -1);
   padding: 2px var(--gutter) 6px;
   scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--gutter);
 }
-.genres::-webkit-scrollbar { display: none; }
+.genre-grid::-webkit-scrollbar { display: none; }
 
-.genre {
-  flex-shrink: 0;
+.genre-tile {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  line-height: 1.1;
+  color: var(--ivory);
+  box-shadow: inset 0 0 0 1px rgba(244,179,33,.32), 0 8px 18px rgba(0,0,0,.35);
   scroll-snap-align: start;
-  min-height: 42px;
-  padding: 0 18px;
+  isolation: isolate;
+  transition: transform .15s var(--ease-out), filter .15s;
+}
+.genre-tile::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -26px; top: -26px;
+  width: 76px; aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--vinyl);
+  opacity: .85;
+  box-shadow: 0 0 0 4px rgba(0,0,0,.18);
+}
+.genre-tile:hover { filter: brightness(1.1); }
+.genre-tile:active { transform: scale(.97); }
+.tone-gold    { background: linear-gradient(135deg, #f0b43a 0%, #a8650c 100%); color: #2a0a03; }
+.tone-crimson { background: linear-gradient(135deg, #d0161f 0%, #6a0a12 100%); }
+.tone-wine    { background: linear-gradient(135deg, #6a1428 0%, #2a0610 100%); }
+.tone-night   { background: linear-gradient(135deg, #22357a 0%, #0a1029 100%); }
+
+/* ---------- Top Brasil compacto ---------- */
+.chart-toggle {
+  width: 100%;
+  min-height: var(--tap);
+  margin-top: 8px;
   border-radius: 999px;
-  font-weight: 700;
+  border: 1px solid var(--hairline);
+  font-weight: 800;
   font-size: var(--fs-sm);
   color: var(--gold-light);
-  background: rgba(200, 20, 28, .14);
-  border: 1px solid rgba(244,179,33,.35);
-  transition: background .15s, color .15s;
 }
-.genre:hover { background: rgba(200, 20, 28, .28); }
-.genre.is-active { background: var(--gold); color: #2a0a03; border-color: var(--gold); }
+.chart-toggle:hover { background: var(--surface); }
+@media (max-width: 999px) {
+  .is-ranked:not(.is-expanded) > li:nth-child(n+6) { display: none; }
+}
 
 /* =============================================
    TRACKLIST
@@ -1037,9 +1143,15 @@ body.is-offline .masthead { padding-top: calc(max(12px, env(safe-area-inset-top)
    TABLET
    ============================================= */
 @media (min-width: 640px) {
-  .marquee-inner { padding: 40px 36px 36px; }
-  .marquee-crest { right: -4%; bottom: -10%; width: 48%; opacity: .9; transform: rotate(-6deg); }
-  .marquee-desc { max-width: 30ch; }
+  .marquee-inner { padding: 34px 34px 32px; --lead: 150px; }
+  .marquee-inner {
+    grid-template-areas:
+      "kicker podium"
+      "title  podium"
+      "desc   podium"
+      "cta    podium";
+    align-content: center;
+  }
   .mini { margin: 0 16px 10px; }
 }
 
@@ -1097,19 +1209,28 @@ body.is-offline .masthead { padding-top: calc(max(12px, env(safe-area-inset-top)
   }
 
   .marquee-title { font-size: 4.2rem; }
-  .marquee-crest { display: none; } /* a sidebar já carrega o brasão */
-  .marquee-disc {
-    display: block;
-    position: absolute;
-    right: -90px; top: 50%;
-    width: 380px; aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--vinyl);
-    transform: translateY(-50%);
-    box-shadow: 0 0 0 6px rgba(42,6,16,.6), -20px 0 60px rgba(0,0,0,.55);
-  }
+  .marquee-inner { --lead: 200px; padding: 40px 48px 40px 40px; }
 
-  .tracklist.is-ranked, #searchResultsList, #queueList { column-gap: 24px; }
+  .genre-grid {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-rows: 84px;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .genre-tile { font-size: 1.25rem; }
+
+  #homeSongList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-template-rows: repeat(5, auto);
+    column-gap: 24px;
+  }
+  #homeSongList > .empty { grid-column: 1 / -1; grid-row: 1 / -1; }
+  .chart-toggle { display: none !important; }
 
   /* Mini player vira barra inferior */
   .mini {
