@@ -45,30 +45,38 @@
 
       <!-- INÍCIO -->
       <section class="view is-active" id="tabHome" aria-labelledby="homeHeading">
-        <article class="marquee">
+        <article class="marquee" aria-labelledby="homeHeading">
           <div class="marquee-inner">
-            <p class="marquee-kicker">Atualizado hoje</p>
+            <p class="marquee-kicker" id="greeting">Boa noite</p>
             <h1 class="marquee-title" id="homeHeading">Top Brasil</h1>
-            <p class="marquee-desc">As mais tocadas do país, sem anúncios e com letra sincronizada.</p>
+            <p class="marquee-desc" id="topLead">As mais tocadas do país, atualizadas todo dia.</p>
             <button class="btn-gold" type="button" id="playTopBtn">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
               Tocar Top Brasil
             </button>
+            <div class="podium" id="podium" aria-hidden="true">
+              <img class="podium-cover podium-3" src="/assets/icon-256.webp" alt="" width="200" height="200">
+              <img class="podium-cover podium-2" src="/assets/icon-256.webp" alt="" width="200" height="200">
+              <div class="podium-lead">
+                <div class="podium-vinyl"></div>
+                <div class="podium-bezel"><img class="podium-cover podium-1" src="/assets/icon-512.webp" alt="" width="260" height="260"></div>
+              </div>
+            </div>
           </div>
-          <div class="marquee-disc" aria-hidden="true"></div>
-          <img class="marquee-crest" src="/assets/logo-640.webp" alt="" width="640" height="503">
         </article>
 
         <h2 class="block-title">Gêneros</h2>
-        <div class="genres" role="list">
-          <button role="listitem" class="genre" type="button" data-search="Sertanejo 2026">Sertanejo</button>
-          <button role="listitem" class="genre" type="button" data-search="Funk 2026">Funk</button>
-          <button role="listitem" class="genre" type="button" data-search="Pagode">Pagode</button>
-          <button role="listitem" class="genre" type="button" data-search="Trap Brasil">Trap</button>
-          <button role="listitem" class="genre" type="button" data-search="Forró 2026">Forró</button>
-          <button role="listitem" class="genre" type="button" data-search="Gospel">Gospel</button>
-          <button role="listitem" class="genre" type="button" data-search="Eletrônica">Eletrônica</button>
-          <button role="listitem" class="genre" type="button" data-search="Pop Internacional">Pop internacional</button>
+        <div class="genre-grid" role="list">
+          <button role="listitem" class="genre-tile tone-gold" type="button" data-search="Sertanejo 2026">Sertanejo</button>
+          <button role="listitem" class="genre-tile tone-crimson" type="button" data-search="Funk 2026">Funk</button>
+          <button role="listitem" class="genre-tile tone-wine" type="button" data-search="Pagode 2026">Pagode</button>
+          <button role="listitem" class="genre-tile tone-night" type="button" data-search="Forró 2026">Forró</button>
+          <button role="listitem" class="genre-tile tone-crimson" type="button" data-search="Trap Brasil">Trap</button>
+          <button role="listitem" class="genre-tile tone-night" type="button" data-search="Gospel 2026">Gospel</button>
+          <button role="listitem" class="genre-tile tone-gold" type="button" data-search="Piseiro 2026">Piseiro</button>
+          <button role="listitem" class="genre-tile tone-wine" type="button" data-search="MPB">MPB</button>
+          <button role="listitem" class="genre-tile tone-crimson" type="button" data-search="Eletrônica">Eletrônica</button>
+          <button role="listitem" class="genre-tile tone-wine" type="button" data-search="Pop Internacional">Pop internacional</button>
         </div>
 
         <section class="shelf" id="recentShelf" aria-labelledby="recentShelfTitle" hidden>
@@ -79,8 +87,29 @@
           <ul class="carousel" id="recentCarousel"></ul>
         </section>
 
-        <h2 class="block-title">Mais tocadas agora</h2>
-        <ol class="tracklist is-ranked" id="homeSongList" aria-live="polite"></ol>
+        <section class="top-chart" aria-labelledby="topChartTitle">
+          <div class="shelf-head">
+            <h2 class="block-title" id="topChartTitle">Mais tocadas agora</h2>
+          </div>
+          <ol class="tracklist is-ranked" id="homeSongList" aria-live="polite"></ol>
+          <button class="chart-toggle" type="button" id="chartToggle" aria-expanded="false" aria-controls="homeSongList" hidden>Ver as 10 mais tocadas</button>
+        </section>
+
+        <section class="shelf" id="momentShelf" data-shelf-query="Sofrência 2026" aria-labelledby="shelfMoment">
+          <div class="shelf-head">
+            <h2 class="block-title" id="shelfMoment">Sofrência para a noite</h2>
+            <button class="shelf-link" type="button" id="momentMore" data-search="Sofrência 2026">Ver tudo</button>
+          </div>
+          <ul class="carousel" id="shelfMomentList"></ul>
+        </section>
+
+        <section class="shelf" id="favShelf" aria-labelledby="favShelfTitle" hidden>
+          <div class="shelf-head">
+            <h2 class="block-title" id="favShelfTitle">Suas favoritas</h2>
+            <button class="shelf-link" type="button" data-goto-library="fav">Ver tudo</button>
+          </div>
+          <ul class="carousel" id="favCarousel"></ul>
+        </section>
 
         <section class="shelf" data-shelf-query="Sertanejo 2026" aria-labelledby="shelfSertanejo">
           <div class="shelf-head">
