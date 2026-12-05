@@ -1,10 +1,15 @@
-const CACHE_NAME = 'los-primos-music-v1';
+const CACHE_NAME = 'los-primos-music-v2';
 const ASSETS = [
   '/',
   '/index.html',
   '/style.css',
   '/app.js',
-  '/assets/los_primos_logo.png'
+  '/manifest.json',
+  '/assets/icon-192.png',
+  '/assets/icon-256.webp',
+  '/assets/icon-512.png',
+  '/assets/icon-512.webp',
+  '/assets/logo-640.webp'
 ];
 
 self.addEventListener('install', (e) => {

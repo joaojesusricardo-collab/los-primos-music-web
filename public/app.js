@@ -1,70 +1,74 @@
-// Los Primos Music - Web Engine com Responsividade e Abas Nativas
+// Los Primos Music: motor web (YouTube IFrame + LRCLIB)
 let ytPlayer = null;
-let isYtReady = false;
 let currentSong = null;
 let queue = [];
 let currentIndex = -1;
-let isPlaying = false;
 let isShuffle = false;
 let isRepeat = false;
 let lyricsData = [];
+let lastLyricIdx = -1;
 let progressTimer = null;
+let isSeeking = false;
+let lastFocusBeforePlayer = null;
 
-// Elementos DOM de Abas
-const navItems = document.querySelectorAll('.nav-item');
-const tabContents = document.querySelectorAll('.tab-content');
+// Listas renderizadas, por id do container (evita JSON inline no HTML)
+const renderedLists = new Map();
 
-// Elementos de Conteúdo
-const homeSongList = document.getElementById('homeSongList');
-const searchResultsList = document.getElementById('searchResultsList');
-const queueList = document.getElementById('queueList');
-const queueCount = document.getElementById('queueCount');
-const searchInput = document.getElementById('searchInput');
-const clearSearchBtn = document.getElementById('clearSearchBtn');
+const $ = (id) => document.getElementById(id);
+const FALLBACK_ART = '/assets/icon-512.webp';
+const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
+const ICON_PAUSE = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+const EQ = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
 
-// MiniPlayer DOM
-const miniPlayer = document.getElementById('miniPlayer');
-const miniProgressLine = document.getElementById('miniProgressLine');
-const miniThumb = document.getElementById('miniThumb');
-const miniTitle = document.getElementById('miniTitle');
-const miniArtist = document.getElementById('miniArtist');
-const miniPlayBtn = document.getElementById('miniPlayBtn');
-const miniNextBtn = document.getElementById('miniNextBtn');
+// Abas
+const tabs = document.querySelectorAll('.tab');
+const views = document.querySelectorAll('.view');
+const stage = $('stage');
 
-// FullPlayer DOM
-const fullPlayer = document.getElementById('fullPlayer');
-const closeFullPlayerBtn = document.getElementById('closeFullPlayerBtn');
-const toggleLyricsBtn = document.getElementById('toggleLyricsBtn');
-const normalCoverContainer = document.getElementById('normalCoverContainer');
-const lyricsContainer = document.getElementById('lyricsContainer');
-const fullCover = document.getElementById('fullCover');
-const fullTitle = document.getElementById('fullTitle');
-const fullArtist = document.getElementById('fullArtist');
-const fullPlayBtn = document.getElementById('fullPlayBtn');
-const fullPrevBtn = document.getElementById('fullPrevBtn');
-const fullNextBtn = document.getElementById('fullNextBtn');
-const shuffleBtn = document.getElementById('shuffleBtn');
-const repeatBtn = document.getElementById('repeatBtn');
-const progressSlider = document.getElementById('progressSlider');
-const currentTimeLabel = document.getElementById('currentTimeLabel');
-const totalTimeLabel = document.getElementById('totalTimeLabel');
+// Conteúdo
+const homeSongList = $('homeSongList');
+const searchResultsList = $('searchResultsList');
+const queueList = $('queueList');
+const queueCount = $('queueCount');
+const searchForm = $('searchForm');
+const searchInput = $('searchInput');
+const clearSearchBtn = $('clearSearchBtn');
 
-// Callback oficial do YouTube IFrame API
-window.onYouTubeIframeAPIReady = function() {
+// Mini player
+const miniPlayer = $('miniPlayer');
+const miniProgressLine = $('miniProgressLine');
+const miniThumb = $('miniThumb');
+const miniTitle = $('miniTitle');
+const miniArtist = $('miniArtist');
+const miniPlayBtn = $('miniPlayBtn');
+const miniNextBtn = $('miniNextBtn');
+const miniPrevBtn = $('miniPrevBtn');
+const miniOpenBtn = $('miniOpenBtn');
+
+// Player completo
+const fullPlayer = $('fullPlayer');
+const closeFullPlayerBtn = $('closeFullPlayerBtn');
+const toggleLyricsBtn = $('toggleLyricsBtn');
+const lyricsContainer = $('lyricsContainer');
+const fullCover = $('fullCover');
+const fullTitle = $('fullTitle');
+const fullArtist = $('fullArtist');
+const fullPlayBtn = $('fullPlayBtn');
+const fullPrevBtn = $('fullPrevBtn');
+const fullNextBtn = $('fullNextBtn');
+const shuffleBtn = $('shuffleBtn');
+const repeatBtn = $('repeatBtn');
+const progressSlider = $('progressSlider');
+const currentTimeLabel = $('currentTimeLabel');
+const totalTimeLabel = $('totalTimeLabel');
+
+// ---------- YouTube IFrame API ----------
+window.onYouTubeIframeAPIReady = function () {
   ytPlayer = new YT.Player('ytPlayer', {
     height: '200',
     width: '200',
-    playerVars: {
-      autoplay: 1,
-      controls: 0,
-      disablekb: 1,
-      playsinline: 1,
-      origin: window.location.origin
-    },
+    playerVars: { autoplay: 1, controls: 0, disablekb: 1, playsinline: 1, origin: window.location.origin },
     events: {
-      onReady: () => {
-        isYtReady = true;
-      },
       onStateChange: (event) => {
         if (event.data === YT.PlayerState.PLAYING) {
           setPlayingState(true);
@@ -87,255 +91,317 @@ window.onYouTubeIframeAPIReady = function() {
   });
 };
 
-// Inicialização
 document.addEventListener('DOMContentLoaded', () => {
   setupNavigation();
   setupEventListeners();
   loadHomeHighlights();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 });
 
-// Navegação por Abas
+// ---------- Navegação ----------
 function setupNavigation() {
-  navItems.forEach(item => {
-    item.addEventListener('click', () => {
-      const targetTabId = item.dataset.tab;
-
-      navItems.forEach(nav => nav.classList.remove('active'));
-      tabContents.forEach(tab => tab.classList.remove('active'));
-
-      item.classList.add('active');
-      const targetTab = document.getElementById(targetTabId);
-      if (targetTab) targetTab.classList.add('active');
-
-      if (targetTabId === 'tabSearch') {
-        setTimeout(() => searchInput.focus(), 150);
-      }
-    });
-  });
+  tabs.forEach((tab) => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
 }
 
 function switchTab(tabId) {
-  const navItem = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
-  if (navItem) navItem.click();
+  tabs.forEach((t) => {
+    const on = t.dataset.tab === tabId;
+    t.classList.toggle('is-active', on);
+    if (on) t.setAttribute('aria-current', 'page');
+    else t.removeAttribute('aria-current');
+  });
+  views.forEach((v) => {
+    const on = v.id === tabId;
+    v.classList.toggle('is-active', on);
+    v.hidden = !on;
+  });
+  stage.scrollTop = 0;
 }
 
+// ---------- Eventos ----------
 function setupEventListeners() {
+  // Botões que disparam busca (banner e gêneros)
+  document.querySelectorAll('[data-play-query]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.genre').forEach((g) => g.classList.toggle('is-active', g === btn));
+      quickSearch(btn.dataset.playQuery, btn.classList.contains('btn-gold'));
+    });
+  });
+
   // Busca
-  searchInput.addEventListener('input', () => {
-    clearSearchBtn.style.display = searchInput.value ? 'block' : 'none';
+  searchInput.addEventListener('input', () => { clearSearchBtn.hidden = !searchInput.value; });
+  searchForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    searchInput.blur(); // fecha o teclado no mobile
+    performSearch(searchInput.value);
   });
-
-  searchInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      performSearch(searchInput.value);
-    }
-  });
-
   clearSearchBtn.addEventListener('click', () => {
     searchInput.value = '';
-    clearSearchBtn.style.display = 'none';
+    clearSearchBtn.hidden = true;
     searchInput.focus();
   });
 
-  // MiniPlayer
-  miniPlayBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    togglePlay();
-  });
-  miniNextBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    playNext();
-  });
-  miniPlayer.addEventListener('click', () => {
-    fullPlayer.classList.add('open');
+  // Clique em faixa (delegação)
+  [homeSongList, searchResultsList, queueList].forEach((list) => {
+    list.addEventListener('click', (e) => {
+      const retry = e.target.closest('[data-retry]');
+      if (retry) return retryLoad(retry.dataset.retry);
+      const btn = e.target.closest('.track[data-index]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.index);
+      if (list === queueList) selectQueueIndex(idx);
+      else selectSongFromList(renderedLists.get(list.id) || [], idx);
+    });
   });
 
-  // FullPlayer
-  closeFullPlayerBtn.addEventListener('click', () => {
-    fullPlayer.classList.remove('open');
-  });
+  // Mini player
+  miniPlayBtn.addEventListener('click', togglePlay);
+  miniNextBtn.addEventListener('click', playNext);
+  miniPrevBtn.addEventListener('click', playPrev);
+  miniOpenBtn.addEventListener('click', openPlayer);
+
+  // Player completo
+  closeFullPlayerBtn.addEventListener('click', closePlayer);
   fullPlayBtn.addEventListener('click', togglePlay);
   fullPrevBtn.addEventListener('click', playPrev);
   fullNextBtn.addEventListener('click', playNext);
 
-  // Shuffle & Repeat
   shuffleBtn.addEventListener('click', () => {
     isShuffle = !isShuffle;
-    shuffleBtn.classList.toggle('active', isShuffle);
+    shuffleBtn.setAttribute('aria-pressed', String(isShuffle));
   });
   repeatBtn.addEventListener('click', () => {
     isRepeat = !isRepeat;
-    repeatBtn.classList.toggle('active', isRepeat);
+    repeatBtn.setAttribute('aria-pressed', String(isRepeat));
   });
 
-  // Slider de Progresso
   progressSlider.addEventListener('input', () => {
-    if (ytPlayer && ytPlayer.seekTo) {
-      ytPlayer.seekTo(progressSlider.value, true);
-    }
+    isSeeking = true;
+    paintSlider();
+    currentTimeLabel.textContent = formatTime(Number(progressSlider.value));
+  });
+  progressSlider.addEventListener('change', () => {
+    if (ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(Number(progressSlider.value), true);
+    isSeeking = false;
   });
 
-  // Alternar Letras
   toggleLyricsBtn.addEventListener('click', () => {
-    const isShowing = lyricsContainer.classList.toggle('active');
-    toggleLyricsBtn.classList.toggle('active', isShowing);
-    normalCoverContainer.style.display = isShowing ? 'none' : 'flex';
+    const on = fullPlayer.classList.toggle('show-lyrics');
+    toggleLyricsBtn.setAttribute('aria-pressed', String(on));
+    toggleLyricsBtn.setAttribute('aria-label', on ? 'Mostrar capa' : 'Mostrar letra');
+    if (on) scrollLyricIntoView(lastLyricIdx, false);
   });
 
-  // Service Worker (PWA)
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !fullPlayer.hidden) closePlayer();
+  });
+
+  // Gesto: arrastar para baixo no topo do player fecha (mobile)
+  let startY = null;
+  fullPlayer.addEventListener('touchstart', (e) => {
+    startY = e.target.closest('.player-lyrics, .scrub') ? null : e.touches[0].clientY;
+  }, { passive: true });
+  fullPlayer.addEventListener('touchend', (e) => {
+    if (startY !== null && e.changedTouches[0].clientY - startY > 110) closePlayer();
+    startY = null;
+  });
 }
 
-// Carregar Destaques da Home
+// ---------- Abrir / fechar player ----------
+function openPlayer() {
+  if (!currentSong) return;
+  lastFocusBeforePlayer = document.activeElement;
+  fullPlayer.hidden = false;
+  requestAnimationFrame(() => {
+    fullPlayer.classList.add('is-open');
+    closeFullPlayerBtn.focus({ preventScroll: true });
+  });
+}
+
+function closePlayer() {
+  fullPlayer.classList.remove('is-open');
+  const done = () => {
+    fullPlayer.hidden = true;
+    if (lastFocusBeforePlayer) lastFocusBeforePlayer.focus({ preventScroll: true });
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) done();
+  else fullPlayer.addEventListener('transitionend', done, { once: true });
+}
+
+// ---------- Carregamento ----------
+function skeleton(container, n = 6) {
+  container.classList.add('skeleton');
+  container.innerHTML = Array.from({ length: n }, () => `
+    <li><div class="track"><span class="track-thumb"></span>
+      <span class="track-info"><span class="track-title">.</span><span class="track-artist">.</span></span>
+      <span></span></div></li>`).join('');
+}
+
+function errorState(container, message, retryKey) {
+  container.classList.remove('skeleton');
+  container.innerHTML = `
+    <li class="empty">
+      <p class="empty-title">Sem conexão com o catálogo</p>
+      <p>${escapeHtml(message)}</p>
+      <button class="btn-retry" type="button" data-retry="${retryKey}">Tentar de novo</button>
+    </li>`;
+}
+
+let lastQuery = '';
+function retryLoad(key) {
+  if (key === 'home') loadHomeHighlights();
+  else performSearch(lastQuery);
+}
+
 async function loadHomeHighlights() {
-  homeSongList.innerHTML = '<div style="text-align:center; padding: 30px;"><div class="spinner"></div></div>';
+  skeleton(homeSongList, 8);
   try {
-    const res = await fetch('/api/search?q=Top Brasil 2026');
-    const songs = await res.json();
-    renderSongList(homeSongList, songs);
-  } catch (err) {
-    homeSongList.innerHTML = '<p style="text-align:center; color:var(--lp-wine);">Erro ao carregar músicas.</p>';
+    const res = await fetch('/api/search?q=' + encodeURIComponent('Top Brasil 2026'));
+    if (!res.ok) throw new Error();
+    renderSongList(homeSongList, await res.json());
+  } catch {
+    errorState(homeSongList, 'Verifique sua internet e tente de novo.', 'home');
   }
 }
 
-// Categoria Rápida
-window.quickPlayCategory = async function(categoryName) {
+async function quickSearch(query, autoplay) {
   switchTab('tabSearch');
-  searchInput.value = categoryName;
-  clearSearchBtn.style.display = 'block';
-  await performSearch(categoryName);
-};
+  searchInput.value = query;
+  clearSearchBtn.hidden = false;
+  const songs = await performSearch(query);
+  if (autoplay && songs && songs.length) selectSongFromList(songs, 0);
+}
 
-// Busca de Músicas
 async function performSearch(query) {
-  if (!query || !query.trim()) return;
-  searchResultsList.innerHTML = '<div style="text-align:center; padding: 40px;"><div class="spinner"></div></div>';
-
+  if (!query || !query.trim()) return null;
+  lastQuery = query;
+  skeleton(searchResultsList, 6);
   try {
-    const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+    const res = await fetch('/api/search?q=' + encodeURIComponent(query));
+    if (!res.ok) throw new Error();
     const songs = await res.json();
-    renderSongList(searchResultsList, songs);
-  } catch (err) {
-    searchResultsList.innerHTML = '<p style="text-align:center; color:var(--lp-wine);">Erro ao buscar músicas.</p>';
+    renderSongList(searchResultsList, songs, query);
+    return songs;
+  } catch {
+    errorState(searchResultsList, 'A busca falhou. Verifique sua internet e tente de novo.', 'search');
+    return null;
   }
 }
 
-function renderSongList(container, songs) {
+// ---------- Renderização ----------
+function trackHTML(song, idx, isCurrent) {
+  return `
+    <li>
+      <button class="track${isCurrent ? ' is-current' : ''}" type="button" data-index="${idx}" data-id="${escapeHtml(song.id)}"
+        aria-label="Tocar ${escapeHtml(song.title)}, de ${escapeHtml(song.artists)}">
+        <img class="track-thumb" src="${escapeHtml(song.thumbnail || FALLBACK_ART)}" alt="" loading="lazy" width="52" height="52">
+        <span class="track-info">
+          <span class="track-title">${escapeHtml(song.title)}</span>
+          <span class="track-artist">${escapeHtml(song.artists)}</span>
+        </span>
+        <span class="track-state">${isCurrent ? EQ : ''}</span>
+      </button>
+    </li>`;
+}
+
+function renderSongList(container, songs, query) {
+  container.classList.remove('skeleton');
   if (!songs || songs.length === 0) {
-    container.innerHTML = '<div class="empty-state"><p>Nenhuma música encontrada.</p></div>';
+    renderedLists.delete(container.id);
+    container.innerHTML = `
+      <li class="empty">
+        <p class="empty-title">Nada encontrado</p>
+        <p>${query ? `Nenhum resultado para “${escapeHtml(query)}”. ` : ''}Confira a grafia ou tente outro nome.</p>
+      </li>`;
     return;
   }
-
-  container.innerHTML = songs.map((song, idx) => `
-    <div class="song-card ${currentSong && currentSong.id === song.id ? 'active' : ''}" onclick="selectSongFromList(${JSON.stringify(songs).replace(/"/g, '&quot;')}, ${idx})">
-      <img class="song-thumb" src="${song.thumbnail || '/assets/los_primos_logo.png'}" alt="" loading="lazy">
-      <div class="song-info">
-        <div class="song-title">${escapeHtml(song.title)}</div>
-        <div class="song-artist">${escapeHtml(song.artists)}</div>
-      </div>
-      <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24" style="color:var(--lp-gold)">
-        <path d="M8 5v14l11-7z"/>
-      </svg>
-    </div>
-  `).join('');
-}
-
-// Reprodução a partir de qualquer lista
-window.selectSongFromList = function(songs, index) {
-  queue = songs;
-  currentIndex = index;
-  updateQueueUI();
-  playCurrentSong();
-};
-
-function playCurrentSong() {
-  const song = queue[currentIndex];
-  if (!song) return;
-
-  currentSong = song;
-  updateUIForSong(song);
-
-  if (ytPlayer && ytPlayer.loadVideoById) {
-    ytPlayer.loadVideoById({
-      videoId: song.id,
-      startSeconds: 0
-    });
-    ytPlayer.playVideo();
-  }
-
-  setupMediaSession(song);
-  loadLyrics(song);
+  renderedLists.set(container.id, songs);
+  container.innerHTML = songs.map((s, i) => trackHTML(s, i, currentSong && currentSong.id === s.id)).join('');
 }
 
 function updateQueueUI() {
   queueCount.textContent = queue.length;
   if (!queue.length) {
-    queueList.innerHTML = '<div class="empty-state"><p>Nenhuma música na fila.</p></div>';
+    queueList.innerHTML = `
+      <li class="empty">
+        <p class="empty-title">Sua fila está vazia</p>
+        <p>Escolha uma música no início ou na busca para começar.</p>
+      </li>`;
     return;
   }
-
-  queueList.innerHTML = queue.map((song, idx) => `
-    <div class="song-card ${currentIndex === idx ? 'active' : ''}" onclick="selectQueueIndex(${idx})">
-      <img class="song-thumb" src="${song.thumbnail || '/assets/los_primos_logo.png'}" alt="" loading="lazy">
-      <div class="song-info">
-        <div class="song-title">${escapeHtml(song.title)}</div>
-        <div class="song-artist">${escapeHtml(song.artists)}</div>
-      </div>
-      ${currentIndex === idx ? `
-        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="color:var(--lp-gold)">
-          <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
-        </svg>
-      ` : ''}
-    </div>
-  `).join('');
+  queueList.innerHTML = queue.map((s, i) => trackHTML(s, i, i === currentIndex)).join('');
 }
 
-window.selectQueueIndex = function(index) {
-  currentIndex = index;
-  playCurrentSong();
-  updateQueueUI();
-};
-
-function updateUIForSong(song) {
-  miniPlayer.style.display = 'block';
-  miniThumb.src = song.thumbnail || '/assets/los_primos_logo.png';
-  miniTitle.textContent = song.title;
-  miniArtist.textContent = song.artists;
-
-  fullCover.src = song.thumbnail || '/assets/los_primos_logo.png';
-  fullTitle.textContent = song.title;
-  fullArtist.textContent = song.artists;
-
-  // Atualizar seleção visual em todas as listas abertas
-  document.querySelectorAll('.song-card').forEach(card => {
-    const titleEl = card.querySelector('.song-title');
-    if (titleEl && titleEl.textContent === song.title) {
-      card.classList.add('active');
-    } else {
-      card.classList.remove('active');
-    }
+function markCurrentInLists(song) {
+  document.querySelectorAll('.track[data-id]').forEach((btn) => {
+    const on = btn.dataset.id === song.id;
+    btn.classList.toggle('is-current', on);
+    const state = btn.querySelector('.track-state');
+    if (state) state.innerHTML = on ? EQ : '';
   });
 }
 
-function togglePlay() {
-  if (!currentSong || !ytPlayer) return;
-  const state = ytPlayer.getPlayerState();
-  if (state === YT.PlayerState.PLAYING) {
-    ytPlayer.pauseVideo();
-  } else {
+// ---------- Reprodução ----------
+function selectSongFromList(songs, index) {
+  queue = songs.slice();
+  currentIndex = index;
+  updateQueueUI();
+  playCurrentSong();
+}
+
+function selectQueueIndex(index) {
+  currentIndex = index;
+  playCurrentSong();
+  updateQueueUI();
+}
+
+function playCurrentSong() {
+  const song = queue[currentIndex];
+  if (!song) return;
+  currentSong = song;
+  updateUIForSong(song);
+
+  if (ytPlayer && ytPlayer.loadVideoById) {
+    ytPlayer.loadVideoById({ videoId: song.id, startSeconds: 0 });
     ytPlayer.playVideo();
   }
+  setupMediaSession(song);
+  loadLyrics(song);
+}
+
+function updateUIForSong(song) {
+  const art = song.thumbnail || FALLBACK_ART;
+  miniPlayer.hidden = false;
+  miniThumb.src = art;
+  miniTitle.textContent = song.title;
+  miniArtist.textContent = song.artists;
+  miniProgressLine.style.width = '0%';
+
+  fullCover.src = art;
+  fullTitle.textContent = song.title;
+  fullArtist.textContent = song.artists;
+  progressSlider.value = 0;
+  paintSlider();
+  currentTimeLabel.textContent = '0:00';
+  totalTimeLabel.textContent = '0:00';
+
+  markCurrentInLists(song);
+}
+
+function togglePlay() {
+  if (!currentSong || !ytPlayer || !ytPlayer.getPlayerState) return;
+  if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+  else ytPlayer.playVideo();
 }
 
 function playNext() {
+  if (!queue.length) return;
   if (isShuffle && queue.length > 1) {
-    currentIndex = Math.floor(Math.random() * queue.length);
-  } else if (currentIndex + 1 < queue.length) {
-    currentIndex++;
-  } else if (queue.length > 0) {
-    currentIndex = 0;
+    let next;
+    do { next = Math.floor(Math.random() * queue.length); } while (next === currentIndex);
+    currentIndex = next;
+  } else {
+    currentIndex = (currentIndex + 1) % queue.length;
   }
   playCurrentSong();
   updateQueueUI();
@@ -352,16 +418,19 @@ function playPrev() {
 }
 
 function setPlayingState(playing) {
-  isPlaying = playing;
-  const playIcon = `<path d="M8 5v14l11-7z"/>`;
-  const pauseIcon = `<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>`;
+  document.body.classList.toggle('is-playing', playing);
+  const label = playing ? 'Pausar' : 'Tocar';
+  [miniPlayBtn, fullPlayBtn].forEach((btn) => {
+    btn.querySelector('svg').innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+    btn.setAttribute('aria-label', label);
+  });
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+}
 
-  miniPlayBtn.querySelector('svg').innerHTML = playing ? pauseIcon : playIcon;
-  fullPlayBtn.querySelector('svg').innerHTML = playing ? pauseIcon : playIcon;
-
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
-  }
+function paintSlider() {
+  const max = Number(progressSlider.max) || 100;
+  const pct = (Number(progressSlider.value) / max) * 100;
+  progressSlider.style.setProperty('--pct', pct + '%');
 }
 
 function startProgressTracking() {
@@ -370,121 +439,105 @@ function startProgressTracking() {
     if (!ytPlayer || !ytPlayer.getCurrentTime || !ytPlayer.getDuration) return;
     const cur = ytPlayer.getCurrentTime();
     const dur = ytPlayer.getDuration();
+    if (!dur || isNaN(dur)) return;
 
-    if (dur && !isNaN(dur) && dur > 0) {
-      progressSlider.max = dur;
+    if (!isSeeking) {
+      progressSlider.max = Math.floor(dur);
       progressSlider.value = cur;
+      paintSlider();
       currentTimeLabel.textContent = formatTime(cur);
-      totalTimeLabel.textContent = formatTime(dur);
-
-      const percent = (cur / dur) * 100;
-      miniProgressLine.style.width = `${percent}%`;
-
-      syncLyrics(cur * 1000);
     }
+    totalTimeLabel.textContent = formatTime(dur);
+    miniProgressLine.style.width = (cur / dur) * 100 + '%';
+    syncLyrics(cur * 1000);
   }, 400);
 }
 
 function stopProgressTracking() {
-  if (progressTimer) {
-    clearInterval(progressTimer);
-    progressTimer = null;
-  }
+  if (progressTimer) { clearInterval(progressTimer); progressTimer = null; }
 }
 
-// Letras Sincronizadas (LRCLIB)
+// ---------- Letras (LRCLIB) ----------
 async function loadLyrics(song) {
   lyricsData = [];
-  lyricsContainer.innerHTML = '<div style="padding:40px;"><div class="spinner"></div></div>';
-
+  lastLyricIdx = -1;
+  lyricsContainer.innerHTML = '<p class="lyrics-note">Buscando a letra…</p>';
   try {
     const res = await fetch(`/api/lyrics?title=${encodeURIComponent(song.title)}&artist=${encodeURIComponent(song.artists)}`);
     const data = await res.json();
+    if (currentSong !== song) return; // usuário já trocou de faixa
 
     if (data.found && data.syncedLyrics) {
       lyricsData = parseLRC(data.syncedLyrics);
-      renderLyrics(lyricsData);
+      lyricsContainer.innerHTML = lyricsData
+        .map((l, i) => `<p class="lyric-line" id="lyric-${i}">${escapeHtml(l.text) || '♪'}</p>`).join('');
     } else if (data.found && data.plainLyrics) {
-      lyricsContainer.innerHTML = `<div style="white-space: pre-wrap; line-height: 1.8; color: var(--lp-text-primary); padding: 20px;">${escapeHtml(data.plainLyrics)}</div>`;
+      lyricsContainer.innerHTML = `<div class="lyrics-plain">${escapeHtml(data.plainLyrics)}</div>`;
     } else {
-      lyricsContainer.innerHTML = '<p style="color:var(--lp-text-secondary); padding:40px;">Letra indisponível para esta música.</p>';
+      lyricsContainer.innerHTML = '<p class="lyrics-note">Letra indisponível para esta música.</p>';
     }
-  } catch (err) {
-    lyricsContainer.innerHTML = '<p style="color:var(--lp-text-secondary); padding:40px;">Não foi possível carregar as letras.</p>';
+  } catch {
+    lyricsContainer.innerHTML = '<p class="lyrics-note">Não foi possível carregar a letra. Ela volta a ser buscada na próxima música.</p>';
   }
 }
 
 function parseLRC(lrcText) {
-  const lines = lrcText.split('\n');
-  const result = [];
-
-  for (const line of lines) {
-    const match = line.match(/\[(\d+):(\d+(?:\.\d+)?)\](.*)/);
-    if (match) {
-      const min = parseFloat(match[1]);
-      const sec = parseFloat(match[2]);
-      const text = match[3].trim();
-      const timeMs = (min * 60 + sec) * 1000;
-      result.push({ timeMs, text });
-    }
+  const out = [];
+  for (const line of lrcText.split('\n')) {
+    const m = line.match(/\[(\d+):(\d+(?:\.\d+)?)\](.*)/);
+    if (m) out.push({ timeMs: (parseFloat(m[1]) * 60 + parseFloat(m[2])) * 1000, text: m[3].trim() });
   }
-  return result.sort((a, b) => a.timeMs - b.timeMs);
-}
-
-function renderLyrics(lyrics) {
-  lyricsContainer.innerHTML = lyrics.map((line, idx) => `
-    <div class="lyric-line" id="lyric-${idx}">${escapeHtml(line.text)}</div>
-  `).join('');
+  return out.sort((a, b) => a.timeMs - b.timeMs);
 }
 
 function syncLyrics(currentMs) {
   if (!lyricsData.length) return;
-
-  let activeIdx = -1;
+  let active = -1;
   for (let i = 0; i < lyricsData.length; i++) {
-    if (lyricsData[i].timeMs <= currentMs) {
-      activeIdx = i;
-    } else {
-      break;
-    }
+    if (lyricsData[i].timeMs <= currentMs) active = i; else break;
   }
+  if (active === lastLyricIdx) return;
+  lastLyricIdx = active;
 
-  document.querySelectorAll('.lyric-line').forEach((el, idx) => {
-    const isCurrent = idx === activeIdx;
-    el.classList.toggle('highlight', isCurrent);
-    if (isCurrent && el.offsetParent !== null) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+  lyricsContainer.querySelectorAll('.lyric-line').forEach((el, i) => {
+    el.classList.toggle('highlight', i === active);
+    el.classList.toggle('is-past', i < active);
   });
+  scrollLyricIntoView(active, true);
 }
 
-// MediaSession (Lock Screen do iOS)
+function scrollLyricIntoView(idx, smooth) {
+  const el = idx >= 0 && document.getElementById('lyric-' + idx);
+  if (!el || el.offsetParent === null) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const top = el.offsetTop - lyricsContainer.clientHeight * 0.38;
+  lyricsContainer.scrollTo({ top, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+}
+
+// ---------- MediaSession (tela de bloqueio) ----------
 function setupMediaSession(song) {
   if (!('mediaSession' in navigator)) return;
-
   navigator.mediaSession.metadata = new MediaMetadata({
     title: song.title,
     artist: song.artists,
     album: song.album || 'Los Primos Music',
-    artwork: [
-      { src: song.thumbnail || '/assets/los_primos_logo.png', sizes: '512x512', type: 'image/png' }
-    ]
+    artwork: [{ src: song.thumbnail || '/assets/icon-512.png', sizes: '512x512' }]
   });
-
   navigator.mediaSession.setActionHandler('play', () => ytPlayer && ytPlayer.playVideo && ytPlayer.playVideo());
   navigator.mediaSession.setActionHandler('pause', () => ytPlayer && ytPlayer.pauseVideo && ytPlayer.pauseVideo());
   navigator.mediaSession.setActionHandler('previoustrack', playPrev);
   navigator.mediaSession.setActionHandler('nexttrack', playNext);
 }
 
+// ---------- Utils ----------
 function formatTime(seconds) {
   if (isNaN(seconds) || seconds === Infinity) return '0:00';
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
 function escapeHtml(str) {
   if (!str) return '';
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }

@@ -1,21 +1,16 @@
 {
   "name": "Los Primos Music",
   "short_name": "Los Primos",
-  "description": "Música sem limites com a identidade oficial Los Primos",
+  "description": "Músicas sem anúncios, com letras sincronizadas.",
+  "lang": "pt-BR",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0D0907",
-  "theme_color": "#F2B01E",
+  "orientation": "any",
+  "background_color": "#1a0710",
+  "theme_color": "#1a0710",
   "icons": [
-    {
-      "src": "/assets/los_primos_logo.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/assets/los_primos_logo.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
