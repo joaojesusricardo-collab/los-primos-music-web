@@ -25,6 +25,10 @@
 </head>
 <body>
 
+  <div class="offline-bar" id="offlineBar" role="status" hidden>
+    Sem internet. Sua biblioteca continua disponível.
+  </div>
+
   <div class="app" id="app">
 
     <!-- Marca -->
@@ -46,7 +50,7 @@
             <p class="marquee-kicker">Atualizado hoje</p>
             <h1 class="marquee-title" id="homeHeading">Top Brasil</h1>
             <p class="marquee-desc">As mais tocadas do país, sem anúncios e com letra sincronizada.</p>
-            <button class="btn-gold" type="button" data-play-query="Top Brasil 2026">
+            <button class="btn-gold" type="button" id="playTopBtn">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
               Tocar Top Brasil
             </button>
@@ -57,18 +61,50 @@
 
         <h2 class="block-title">Gêneros</h2>
         <div class="genres" role="list">
-          <button role="listitem" class="genre" type="button" data-play-query="Sertanejo 2026">Sertanejo</button>
-          <button role="listitem" class="genre" type="button" data-play-query="Funk 2026">Funk</button>
-          <button role="listitem" class="genre" type="button" data-play-query="Pagode">Pagode</button>
-          <button role="listitem" class="genre" type="button" data-play-query="Trap Brasil">Trap</button>
-          <button role="listitem" class="genre" type="button" data-play-query="Forró 2026">Forró</button>
-          <button role="listitem" class="genre" type="button" data-play-query="Gospel">Gospel</button>
-          <button role="listitem" class="genre" type="button" data-play-query="Eletrônica">Eletrônica</button>
-          <button role="listitem" class="genre" type="button" data-play-query="Pop Internacional">Pop internacional</button>
+          <button role="listitem" class="genre" type="button" data-search="Sertanejo 2026">Sertanejo</button>
+          <button role="listitem" class="genre" type="button" data-search="Funk 2026">Funk</button>
+          <button role="listitem" class="genre" type="button" data-search="Pagode">Pagode</button>
+          <button role="listitem" class="genre" type="button" data-search="Trap Brasil">Trap</button>
+          <button role="listitem" class="genre" type="button" data-search="Forró 2026">Forró</button>
+          <button role="listitem" class="genre" type="button" data-search="Gospel">Gospel</button>
+          <button role="listitem" class="genre" type="button" data-search="Eletrônica">Eletrônica</button>
+          <button role="listitem" class="genre" type="button" data-search="Pop Internacional">Pop internacional</button>
         </div>
+
+        <section class="shelf" id="recentShelf" aria-labelledby="recentShelfTitle" hidden>
+          <div class="shelf-head">
+            <h2 class="block-title" id="recentShelfTitle">Tocadas recentemente</h2>
+            <button class="shelf-link" type="button" data-goto-library="recent">Ver tudo</button>
+          </div>
+          <ul class="carousel" id="recentCarousel"></ul>
+        </section>
 
         <h2 class="block-title">Mais tocadas agora</h2>
         <ol class="tracklist is-ranked" id="homeSongList" aria-live="polite"></ol>
+
+        <section class="shelf" data-shelf-query="Sertanejo 2026" aria-labelledby="shelfSertanejo">
+          <div class="shelf-head">
+            <h2 class="block-title" id="shelfSertanejo">Sertanejo em alta</h2>
+            <button class="shelf-link" type="button" data-search="Sertanejo 2026">Ver tudo</button>
+          </div>
+          <ul class="carousel" id="shelfSertanejoList"></ul>
+        </section>
+
+        <section class="shelf" data-shelf-query="Pagode 2026" aria-labelledby="shelfPagode">
+          <div class="shelf-head">
+            <h2 class="block-title" id="shelfPagode">Roda de pagode</h2>
+            <button class="shelf-link" type="button" data-search="Pagode 2026">Ver tudo</button>
+          </div>
+          <ul class="carousel" id="shelfPagodeList"></ul>
+        </section>
+
+        <section class="shelf" data-shelf-query="Funk 2026" aria-labelledby="shelfFunk">
+          <div class="shelf-head">
+            <h2 class="block-title" id="shelfFunk">Baile funk</h2>
+            <button class="shelf-link" type="button" data-search="Funk 2026">Ver tudo</button>
+          </div>
+          <ul class="carousel" id="shelfFunkList"></ul>
+        </section>
       </section>
 
       <!-- BUSCAR -->
@@ -77,35 +113,81 @@
         <form class="search" id="searchForm" role="search">
           <svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="M20.5 20.5l-4.2-4.2"/></svg>
           <label class="sr-only" for="searchInput">Buscar músicas ou artistas</label>
-          <input type="search" id="searchInput" placeholder="Música, artista ou álbum" autocomplete="off" enterkeyhint="search">
+          <input type="search" id="searchInput" placeholder="Música, artista ou álbum" autocomplete="off" enterkeyhint="search" aria-describedby="searchHint">
           <button class="search-clear" id="clearSearchBtn" type="button" aria-label="Limpar busca" hidden>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </form>
+        <p class="sr-only" id="searchHint">Os resultados aparecem enquanto você digita.</p>
+
+        <div class="recent-searches" id="recentSearches" hidden>
+          <div class="shelf-head">
+            <h2 class="block-title">Buscas recentes</h2>
+            <button class="shelf-link" type="button" id="clearRecentSearchesBtn">Limpar</button>
+          </div>
+          <ul class="recent-list" id="recentSearchesList"></ul>
+        </div>
 
         <ul class="tracklist" id="searchResultsList" aria-live="polite">
           <li class="empty">
             <p class="empty-title">O que vai tocar?</p>
-            <p>Digite o nome de uma música ou artista e toque em buscar.</p>
+            <p>Digite o nome de uma música ou artista.</p>
           </li>
         </ul>
       </section>
 
-      <!-- BIBLIOTECA / FILA -->
+      <!-- ARTISTA (aberto pelo nome do artista) -->
+      <section class="view" id="tabArtist" aria-labelledby="artistHeading" hidden>
+        <button class="back-link" type="button" id="artistBackBtn">
+          <svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+          Voltar
+        </button>
+        <header class="artist-head">
+          <img class="artist-photo" id="artistPhoto" src="/assets/icon-256.webp" alt="" width="132" height="132">
+          <div class="artist-text">
+            <p class="artist-kicker">Artista</p>
+            <h1 class="view-title artist-name" id="artistHeading">Artista</h1>
+            <button class="btn-gold" type="button" id="artistPlayBtn">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              Tocar tudo
+            </button>
+          </div>
+        </header>
+        <ul class="tracklist" id="artistSongList" aria-live="polite"></ul>
+      </section>
+
+      <!-- BIBLIOTECA -->
       <section class="view" id="tabLibrary" aria-labelledby="libraryHeading" hidden>
-        <h1 class="view-title" id="libraryHeading">Fila <span class="count" id="queueCount">0</span></h1>
-        <ul class="tracklist" id="queueList">
-          <li class="empty">
-            <p class="empty-title">Sua fila está vazia</p>
-            <p>Escolha uma música no início ou na busca para começar.</p>
-          </li>
-        </ul>
+        <h1 class="view-title" id="libraryHeading">Biblioteca</h1>
+
+        <div class="segments" role="tablist" aria-label="Seções da biblioteca">
+          <button class="segment is-active" role="tab" type="button" id="segQueue" aria-controls="panelQueue" aria-selected="true" data-segment="queue">
+            Fila <span class="count" id="queueCount">0</span>
+          </button>
+          <button class="segment" role="tab" type="button" id="segFav" aria-controls="panelFav" aria-selected="false" tabindex="-1" data-segment="fav">
+            Favoritas <span class="count" id="favCount">0</span>
+          </button>
+          <button class="segment" role="tab" type="button" id="segRecent" aria-controls="panelRecent" aria-selected="false" tabindex="-1" data-segment="recent">
+            Recentes
+          </button>
+        </div>
+
+        <div class="segment-panel" role="tabpanel" id="panelQueue" aria-labelledby="segQueue">
+          <p class="panel-hint" id="queueHint" hidden>Arraste pela alça para reordenar. O menu de cada música permite remover.</p>
+          <ul class="tracklist" id="queueList"></ul>
+        </div>
+        <div class="segment-panel" role="tabpanel" id="panelFav" aria-labelledby="segFav" hidden>
+          <ul class="tracklist" id="favList"></ul>
+        </div>
+        <div class="segment-panel" role="tabpanel" id="panelRecent" aria-labelledby="segRecent" hidden>
+          <ul class="tracklist" id="recentList"></ul>
+        </div>
 
         <aside class="about">
           <img src="/assets/icon-256.webp" alt="" class="about-mark" width="72" height="72">
           <div>
             <p class="about-title">Los Primos Music</p>
-            <p class="about-desc">Versão web 1.1. Instale pelo menu do navegador para usar como app.</p>
+            <p class="about-desc">Versão web 1.2. Instale pelo menu do navegador para usar como app. No computador, aperte <kbd>?</kbd> para ver os atalhos.</p>
           </div>
         </aside>
       </section>
@@ -146,7 +228,7 @@
       </button>
       <button class="tab" type="button" data-tab="tabLibrary">
         <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h12v2H4zm0 4h12v2H4zm0 4h8v2H4zm14-2v-8h4v2h-2v8.5a2.5 2.5 0 1 1-2-2.45z"/></svg>
-        <span>Fila</span>
+        <span>Biblioteca</span>
       </button>
     </nav>
   </div>
@@ -178,8 +260,16 @@
 
         <div class="player-deck">
           <div class="player-meta">
-            <h2 class="player-title" id="fullTitle">Nome da música</h2>
-            <p class="player-artist" id="fullArtist">Artista</p>
+            <div class="player-meta-text">
+              <h2 class="player-title" id="fullTitle">Nome da música</h2>
+              <button class="player-artist" id="fullArtist" type="button">Artista</button>
+            </div>
+            <button class="icon-btn fav-btn" id="fullFavBtn" type="button" aria-pressed="false" aria-label="Adicionar às favoritas">
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20.5l-1.3-1.2C5.6 14.7 2.5 11.9 2.5 8.4 2.5 5.6 4.7 3.5 7.4 3.5c1.6 0 3.2.8 4.6 2.1 1.4-1.3 3-2.1 4.6-2.1 2.7 0 4.9 2.1 4.9 4.9 0 3.5-3.1 6.3-8.2 10.9z"/></svg>
+            </button>
+            <button class="icon-btn" id="fullMoreBtn" type="button" aria-label="Mais opções" aria-haspopup="dialog">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+            </button>
           </div>
 
           <div class="scrub">
@@ -213,12 +303,45 @@
     </div>
   </div>
 
-  <!-- Player de áudio do YouTube (invisível) -->
+  <!-- Menu de faixa -->
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <div class="sheet" id="trackMenu" role="dialog" aria-modal="true" aria-labelledby="trackMenuTitle" hidden>
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <img class="track-thumb" id="trackMenuThumb" src="/assets/icon-256.webp" alt="" width="52" height="52">
+      <div class="track-info">
+        <p class="track-title" id="trackMenuTitle">Música</p>
+        <p class="track-artist" id="trackMenuArtist">Artista</p>
+      </div>
+    </div>
+    <ul class="sheet-actions" id="trackMenuActions"></ul>
+  </div>
+
+  <!-- Atalhos de teclado -->
+  <div class="sheet shortcuts" id="shortcutsDialog" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle" hidden>
+    <h2 class="sheet-title" id="shortcutsTitle">Atalhos de teclado</h2>
+    <dl class="shortcut-list">
+      <div><dt><kbd>Espaço</kbd></dt><dd>Tocar ou pausar</dd></div>
+      <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Voltar ou avançar 10 segundos</dd></div>
+      <div><dt><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></dt><dd>Música anterior ou próxima</dd></div>
+      <div><dt><kbd>/</kbd></dt><dd>Ir para a busca</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>Favoritar a música atual</dd></div>
+      <div><dt><kbd>L</kbd></dt><dd>Abrir o player com a letra</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Fechar player ou menu</dd></div>
+    </dl>
+    <button class="btn-gold sheet-close" type="button" id="shortcutsCloseBtn">Entendi</button>
+  </div>
+
+  <!-- Avisos -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- Motores de áudio: <audio> nativo (principal) e YouTube (reserva) -->
+  <audio id="audioEl" preload="none" playsinline></audio>
   <div id="ytPlayerContainer" aria-hidden="true">
     <div id="ytPlayer"></div>
   </div>
 
-  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="https://www.youtube.com/iframe_api" async></script>
   <script src="/app.js"></script>
 </body>
 </html>
