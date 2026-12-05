@@ -251,7 +251,10 @@ audioEl.addEventListener('error', () => {
 });
 
 // ---------- YouTube (reserva) ----------
-window.onYouTubeIframeAPIReady = function () {
+// A API do IFrame carrega com async: ela pode ficar pronta antes deste
+// script e chamar o callback cedo demais. Cobrimos as duas ordens.
+function initYtPlayer() {
+  if (ytPlayer || !window.YT || !YT.Player) return;
   ytPlayer = new YT.Player('ytPlayer', {
     height: '200',
     width: '200',
@@ -278,7 +281,9 @@ window.onYouTubeIframeAPIReady = function () {
       }
     }
   });
-};
+}
+window.onYouTubeIframeAPIReady = initYtPlayer;
+if (window.YT && YT.Player) initYtPlayer();
 
 function loadYt(song, startAt, autoplay, token) {
   activeKind = 'yt';
