@@ -2,278 +2,222 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Los Primos</title>
-  
-  <!-- PWA & Apple Web App Meta Tags -->
+  <meta name="description" content="Los Primos: ouça músicas sem anúncios, com letras sincronizadas.">
+
+  <!-- PWA & Apple -->
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#061512">
+  <meta name="theme-color" content="#1a0710">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Los Primos">
-  <link rel="apple-touch-icon" href="/assets/los_primos_logo.png">
-  <link rel="icon" type="image/png" href="/assets/los_primos_logo.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
 
-  <!-- Estilos -->
+  <!-- Tipografia -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap">
+
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 
-  <!-- App Wrapper Responsivo -->
-  <div class="app-viewport">
-    
-    <!-- Top Header com Logo -->
-    <header class="app-header">
-      <div class="brand-container">
-        <img src="/assets/los_primos_logo.png" alt="Logo Los Primos" class="brand-logo">
-        <div>
-          <h1 class="brand-title">LOS PRIMOS</h1>
-          <p class="brand-subtitle">MÚSICA SEM LIMITES</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <span class="badge-status">AO VIVO</span>
-      </div>
+  <div class="app" id="app">
+
+    <!-- Marca -->
+    <header class="masthead">
+      <a class="brand" href="/" aria-label="Los Primos, início">
+        <img src="/assets/icon-256.webp" alt="" class="brand-mark" width="44" height="44">
+        <span class="brand-name">Los Primos</span>
+      </a>
+      <img src="/assets/logo-640.webp" alt="Los Primos Premium Music App" class="brand-crest" width="640" height="503">
     </header>
 
-    <!-- Conteúdo em Abas -->
-    <main class="tabs-viewport">
-      
-      <!-- ABA 1: INÍCIO -->
-      <section class="tab-content active" id="tabHome">
-        <!-- Banner Destaque Hero -->
-        <div class="hero-card">
-          <div class="hero-tag">A trilha sonora da sua estrada</div>
-          <h2 class="hero-title">RAIZ FORTE.<br><em>Som de verdade.</em></h2>
-          <p class="hero-desc">Do sertanejo ao samba. Aumente o volume e sinta a batida.</p>
-          <button class="hero-btn" onclick="quickPlayCategory('Top Brasil 2026')">
-            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            TOCAR AGORA
+    <!-- Conteúdo -->
+    <main class="stage" id="stage">
+
+      <!-- INÍCIO -->
+      <section class="view is-active" id="tabHome" aria-labelledby="homeHeading">
+        <article class="marquee">
+          <div class="marquee-inner">
+            <p class="marquee-kicker">Atualizado hoje</p>
+            <h1 class="marquee-title" id="homeHeading">Top Brasil</h1>
+            <p class="marquee-desc">As mais tocadas do país, sem anúncios e com letra sincronizada.</p>
+            <button class="btn-gold" type="button" data-play-query="Top Brasil 2026">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              Tocar Top Brasil
+            </button>
+          </div>
+          <div class="marquee-disc" aria-hidden="true"></div>
+          <img class="marquee-crest" src="/assets/logo-640.webp" alt="" width="640" height="503">
+        </article>
+
+        <h2 class="block-title">Gêneros</h2>
+        <div class="genres" role="list">
+          <button role="listitem" class="genre" type="button" data-play-query="Sertanejo 2026">Sertanejo</button>
+          <button role="listitem" class="genre" type="button" data-play-query="Funk 2026">Funk</button>
+          <button role="listitem" class="genre" type="button" data-play-query="Pagode">Pagode</button>
+          <button role="listitem" class="genre" type="button" data-play-query="Trap Brasil">Trap</button>
+          <button role="listitem" class="genre" type="button" data-play-query="Forró 2026">Forró</button>
+          <button role="listitem" class="genre" type="button" data-play-query="Gospel">Gospel</button>
+          <button role="listitem" class="genre" type="button" data-play-query="Eletrônica">Eletrônica</button>
+          <button role="listitem" class="genre" type="button" data-play-query="Pop Internacional">Pop internacional</button>
+        </div>
+
+        <h2 class="block-title">Mais tocadas agora</h2>
+        <ol class="tracklist is-ranked" id="homeSongList" aria-live="polite"></ol>
+      </section>
+
+      <!-- BUSCAR -->
+      <section class="view" id="tabSearch" aria-labelledby="searchHeading" hidden>
+        <h1 class="view-title" id="searchHeading">Buscar</h1>
+        <form class="search" id="searchForm" role="search">
+          <svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="M20.5 20.5l-4.2-4.2"/></svg>
+          <label class="sr-only" for="searchInput">Buscar músicas ou artistas</label>
+          <input type="search" id="searchInput" placeholder="Música, artista ou álbum" autocomplete="off" enterkeyhint="search">
+          <button class="search-clear" id="clearSearchBtn" type="button" aria-label="Limpar busca" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
-        </div>
+        </form>
 
-        <!-- Categorias em Carrossel -->
-        <div class="section-header">
-          <div class="eyebrow">Escolha sua pegada</div>
-        </div>
-        <div class="category-carousel">
-          <button class="chip active" onclick="quickPlayCategory('Top Brasil')">🔥 Em Alta</button>
-          <button class="chip" onclick="quickPlayCategory('Sertanejo 2026')">🤠 Sertanejo</button>
-          <button class="chip" onclick="quickPlayCategory('Trap Brasil')">⚡ Trap</button>
-          <button class="chip" onclick="quickPlayCategory('Funk 2026')">🔊 Funk</button>
-          <button class="chip" onclick="quickPlayCategory('Pagode')">🥁 Pagode</button>
-          <button class="chip" onclick="quickPlayCategory('Eletrônica')">🎧 Eletrônica</button>
-          <button class="chip" onclick="quickPlayCategory('Gospel')">🙏 Gospel</button>
-          <button class="chip" onclick="quickPlayCategory('Pop Internacional')">🌍 Pop</button>
-        </div>
-
-        <!-- Lista de Destaques -->
-        <div class="section-header">
-          <div class="eyebrow">Na estrada</div>
-          <h3 class="section-title">Recomendações</h3>
-        </div>
-        <div class="song-list" id="homeSongList">
-          <!-- Injetado dinamicamente -->
-        </div>
+        <ul class="tracklist" id="searchResultsList" aria-live="polite">
+          <li class="empty">
+            <p class="empty-title">O que vai tocar?</p>
+            <p>Digite o nome de uma música ou artista e toque em buscar.</p>
+          </li>
+        </ul>
       </section>
 
-      <!-- ABA 2: BUSCAR -->
-      <section class="tab-content" id="tabSearch">
-        <div class="eyebrow" style="margin-bottom: 4px;">Encontre a próxima moda</div>
-        <div class="section-header" style="margin-bottom: 14px;">
-          <h3 class="section-title">BUSCAR</h3>
-        </div>
-        <div class="search-bar-wrapper">
-          <div class="search-bar">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input type="text" id="searchInput" placeholder="Músicas, artistas ou álbuns..." autocomplete="off">
-            <button class="btn-clear-search" id="clearSearchBtn" style="display:none;">×</button>
-          </div>
-        </div>
+      <!-- BIBLIOTECA / FILA -->
+      <section class="view" id="tabLibrary" aria-labelledby="libraryHeading" hidden>
+        <h1 class="view-title" id="libraryHeading">Fila <span class="count" id="queueCount">0</span></h1>
+        <ul class="tracklist" id="queueList">
+          <li class="empty">
+            <p class="empty-title">Sua fila está vazia</p>
+            <p>Escolha uma música no início ou na busca para começar.</p>
+          </li>
+        </ul>
 
-        <div class="song-list" id="searchResultsList">
-          <div class="empty-state">
-            <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--lp-dark-divider);">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <p>Digite o nome de uma música ou cantor para buscar</p>
+        <aside class="about">
+          <img src="/assets/icon-256.webp" alt="" class="about-mark" width="72" height="72">
+          <div>
+            <p class="about-title">Los Primos Music</p>
+            <p class="about-desc">Versão web 1.1. Instale pelo menu do navegador para usar como app.</p>
           </div>
-        </div>
+        </aside>
       </section>
-
-      <!-- ABA 3: BIBLIOTECA & FILA -->
-      <section class="tab-content" id="tabLibrary">
-        <div class="eyebrow" style="margin-bottom: 4px;">O que é seu, fica aqui</div>
-        <div class="section-header" style="margin-bottom: 14px;">
-          <h3 class="section-title">A Seguir (<span id="queueCount">0</span>)</h3>
-        </div>
-        <div class="song-list" id="queueList">
-          <div class="empty-state">
-            <p>Nenhuma música na fila. Toque em uma música para começar.</p>
-          </div>
-        </div>
-
-        <!-- Card Sobre o App -->
-        <div class="about-card">
-          <img src="/assets/los_primos_logo.png" alt="Los Primos" class="about-logo">
-          <h4 class="about-title">Los Primos Music</h4>
-          <p class="about-version">Versão Web 1.0 (PWA Standalone)</p>
-          <p class="about-desc">Áudio de alta fidelidade, sem anúncios e com sincronização de letras.</p>
-        </div>
-      </section>
-
     </main>
 
-    <!-- MiniPlayer Flutuante (Fixo acima da barra inferior) -->
-    <div class="mini-player" id="miniPlayer" style="display: none;">
-      <!-- Barra fina de progresso no topo do miniplayer -->
-      <div class="mini-progress-line" id="miniProgressLine"></div>
-      
-      <div class="mini-player-body">
-        <img src="/assets/los_primos_logo.png" alt="" class="mini-thumb" id="miniThumb">
-        <div class="mini-info">
-          <div class="mini-title" id="miniTitle">Título da Música</div>
-          <div class="mini-artist" id="miniArtist">Artista</div>
-        </div>
-        <div class="mini-controls">
-          <button class="btn-icon btn-play-mini" id="miniPlayBtn">
-            <svg width="28" height="28" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M8 5v14l11-7z"/>
-            </svg>
-          </button>
-          <button class="btn-icon" id="miniNextBtn">
-            <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
-            </svg>
-          </button>
-        </div>
+    <!-- Mini player -->
+    <div class="mini" id="miniPlayer" hidden>
+      <div class="mini-progress"><span id="miniProgressLine"></span></div>
+      <button class="mini-open" id="miniOpenBtn" type="button" aria-label="Abrir player">
+        <img src="/assets/icon-256.webp" alt="" class="mini-thumb" id="miniThumb">
+        <span class="mini-info">
+          <span class="mini-title" id="miniTitle">Título</span>
+          <span class="mini-artist" id="miniArtist">Artista</span>
+        </span>
+      </button>
+      <div class="mini-controls">
+        <button class="icon-btn mini-desktop" id="miniPrevBtn" type="button" aria-label="Anterior">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button class="icon-btn play-btn" id="miniPlayBtn" type="button" aria-label="Tocar">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="icon-btn" id="miniNextBtn" type="button" aria-label="Próxima">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
       </div>
     </div>
 
-    <!-- Barra de Navegação Inferior (Bottom Tabs) -->
-    <nav class="bottom-nav">
-      <button class="nav-item active" data-tab="tabHome">
-        <div class="nav-pill">
-          <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-        </div>
+    <!-- Navegação -->
+    <nav class="tabs" aria-label="Principal">
+      <button class="tab is-active" type="button" data-tab="tabHome" aria-current="page">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
         <span>Início</span>
       </button>
-
-      <button class="nav-item" data-tab="tabSearch">
-        <div class="nav-pill">
-          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </div>
+      <button class="tab" type="button" data-tab="tabSearch">
+        <svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="M20.5 20.5l-4.2-4.2"/></svg>
         <span>Buscar</span>
       </button>
-
-      <button class="nav-item" data-tab="tabLibrary">
-        <div class="nav-pill">
-          <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
-          </svg>
-        </div>
-        <span>Biblioteca</span>
+      <button class="tab" type="button" data-tab="tabLibrary">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h12v2H4zm0 4h12v2H4zm0 4h8v2H4zm14-2v-8h4v2h-2v8.5a2.5 2.5 0 1 1-2-2.45z"/></svg>
+        <span>Fila</span>
       </button>
     </nav>
-
   </div>
 
-  <!-- Player Completo em Tela Cheia (Modal Deslizante Responsivo) -->
-  <div class="full-player" id="fullPlayer">
-    <div class="full-player-content">
-      
-      <!-- Top Bar -->
-      <div class="full-player-header">
-        <button class="btn-icon btn-chevron" id="closeFullPlayerBtn">
-          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path d="M19 9l-7 7-7-7"/>
-          </svg>
+  <!-- Player completo -->
+  <div class="player" id="fullPlayer" role="dialog" aria-modal="true" aria-labelledby="fullTitle" hidden>
+    <div class="player-sheet">
+      <div class="player-top">
+        <button class="icon-btn" id="closeFullPlayerBtn" type="button" aria-label="Fechar player">
+          <svg aria-hidden="true" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
         </button>
-        <div class="full-header-title">
-          <span>REPRODUZINDO</span>
-        </div>
-        <button class="btn-icon btn-lyrics-toggle" id="toggleLyricsBtn" title="Letras Sincronizadas">
-          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-          </svg>
+        <p class="player-context">Tocando agora</p>
+        <button class="icon-btn lyrics-toggle" id="toggleLyricsBtn" type="button" aria-pressed="false" aria-label="Mostrar letra">
+          <svg aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 11h16M4 16h10"/></svg>
         </button>
       </div>
 
-      <!-- Área Central: Capa ou Letras -->
-      <div class="full-middle-area">
-        <div class="full-cover-container" id="normalCoverContainer">
-          <img src="/assets/los_primos_logo.png" alt="" class="full-cover" id="fullCover">
+      <div class="player-body">
+        <div class="player-art" id="normalCoverContainer">
+          <div class="vinyl" aria-hidden="true"></div>
+          <div class="bezel">
+            <img src="/assets/icon-512.webp" alt="" class="cover" id="fullCover">
+          </div>
         </div>
 
-        <div class="lyrics-container" id="lyricsContainer">
-          <!-- Letras injetadas pelo app.js -->
+        <div class="player-lyrics" id="lyricsContainer" aria-label="Letra">
+          <p class="lyrics-note">A letra aparece aqui quando houver uma música tocando.</p>
+        </div>
+
+        <div class="player-deck">
+          <div class="player-meta">
+            <h2 class="player-title" id="fullTitle">Nome da música</h2>
+            <p class="player-artist" id="fullArtist">Artista</p>
+          </div>
+
+          <div class="scrub">
+            <label class="sr-only" for="progressSlider">Posição da música</label>
+            <input type="range" class="scrub-range" id="progressSlider" min="0" max="100" value="0" step="1">
+            <div class="scrub-time">
+              <span id="currentTimeLabel">0:00</span>
+              <span id="totalTimeLabel">0:00</span>
+            </div>
+          </div>
+
+          <div class="transport">
+            <button class="icon-btn aux" id="shuffleBtn" type="button" aria-pressed="false" aria-label="Ordem aleatória">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+            </button>
+            <button class="icon-btn" id="fullPrevBtn" type="button" aria-label="Anterior">
+              <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button class="play-xl" id="fullPlayBtn" type="button" aria-label="Tocar">
+              <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="icon-btn" id="fullNextBtn" type="button" aria-label="Próxima">
+              <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+            <button class="icon-btn aux" id="repeatBtn" type="button" aria-pressed="false" aria-label="Repetir música">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+            </button>
+          </div>
         </div>
       </div>
-
-      <!-- Metadados da Música -->
-      <div class="full-metadata">
-        <div class="full-title" id="fullTitle">Nome da Música</div>
-        <div class="full-artist" id="fullArtist">Nome do Artista</div>
-      </div>
-
-      <!-- Barra de Progresso com Sliders -->
-      <div class="progress-bar-container">
-        <input type="range" class="progress-slider" id="progressSlider" min="0" max="100" value="0">
-        <div class="time-row">
-          <span id="currentTimeLabel">0:00</span>
-          <span id="totalTimeLabel">0:00</span>
-        </div>
-      </div>
-
-      <!-- Controles de Mídia -->
-      <div class="full-controls">
-        <button class="btn-icon btn-aux" id="shuffleBtn" title="Embaralhar">
-          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/>
-          </svg>
-        </button>
-
-        <button class="btn-icon" id="fullPrevBtn">
-          <svg width="30" height="30" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
-          </svg>
-        </button>
-
-        <button class="btn-play-large" id="fullPlayBtn">
-          <svg width="34" height="34" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M8 5v14l11-7z"/>
-          </svg>
-        </button>
-
-        <button class="btn-icon" id="fullNextBtn">
-          <svg width="30" height="30" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
-          </svg>
-        </button>
-
-        <button class="btn-icon btn-aux" id="repeatBtn" title="Repetir">
-          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>
-          </svg>
-        </button>
-      </div>
-
     </div>
   </div>
 
-  <!-- Container invisível do Player de Áudio do YouTube -->
-  <div id="ytPlayerContainer" style="position: absolute; top: -9999px; left: -9999px; width: 200px; height: 200px; pointer-events: none; opacity: 0.01;">
+  <!-- Player de áudio do YouTube (invisível) -->
+  <div id="ytPlayerContainer" aria-hidden="true">
     <div id="ytPlayer"></div>
   </div>
 
-  <!-- YouTube IFrame API -->
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="/app.js"></script>
 </body>
