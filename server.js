@@ -101,6 +101,10 @@ async function innertubePlayer(videoId) {
   const details = data?.videoDetails || {};
   const formats = (data?.streamingData?.adaptiveFormats || [])
     .filter((f) => f.mimeType?.startsWith('audio/') && f.url);
+  if (!formats.length) {
+    const ps = data?.playabilityStatus || {};
+    console.warn(`[player] ${videoId} sem áudio: ${ps.status || '?'} ${ps.reason || ''}`.trim());
+  }
 
   const result = {
     audio: pickAudio(formats),
